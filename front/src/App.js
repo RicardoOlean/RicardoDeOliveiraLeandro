@@ -9,10 +9,10 @@ function App() {
   return (
     <Router>
       <Routes>
-        
         <Route path="/" element={<Login />} />
         <Route path="/login" element={<Login />} />
         <Route path="/principal" element={<Principal />} />
+        <Route path="/produtos" element={<Principal />} />
         <Route path="/cadastro" element={<CadastroProdutos />} />
         <Route path="/gestao" element={<GestaoEstoque />} />
       </Routes>

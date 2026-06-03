@@ -1,75 +1,109 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+
+import { apiRequest } from '../services/api';
 
 function Login() {
-    const [username, setUsername] = useState("");
-    const [password, setPassword] = useState("");
-    const [erro, setErro] = useState("");
+    const [username, setUsername] = useState('');
+    const [password, setPassword] = useState('');
+    const [erro, setErro] = useState('');
+    const [loading, setLoading] = useState(false);
 
     const navigate = useNavigate();
 
     async function handleLogin(e) {
         e.preventDefault();
-        setErro("");
+        setErro('');
+        setLoading(true);
 
         try {
-            const response = await fetch(
-                "http://127.0.0.1:8000/api/token/",
-                {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                    },
-                    body: JSON.stringify({
-                        username,
-                        password,
-                    }),
-                }
-            );
+            const data = await apiRequest('/token/', {
+                method: 'POST',
+                body: JSON.stringify({ username, password }),
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+            });
 
-            const data = await response.json();
+            localStorage.setItem('access', data.access);
+            localStorage.setItem('refresh', data.refresh);
 
-            if (!response.ok) {
-                throw new Error("Usuário ou senha inválidos");
-            }
+            const me = await apiRequest('/me/');
+            localStorage.setItem('username', me.username);
 
-            localStorage.setItem("access", data.access);
-            localStorage.setItem("refresh", data.refresh);
-
-            navigate("/produtos");
+            navigate('/principal');
         } catch (error) {
             setErro(error.message);
+        } finally {
+            setLoading(false);
         }
     }
 
     return (
-        <div>
-            <h1>Login</h1>
+        <main className="login-page">
+            <section className="login-layout">
+                <div className="login-brand-panel">
+                    <div className="brand-badge">SAEP Prova</div>
+                    <h1>Controle de almoxarifado com foco em rastreabilidade e estoque mínimo.</h1>
+                    <p>
+                        Entre para cadastrar produtos, registrar entradas e saídas e acompanhar alertas automáticos quando o estoque ficar abaixo do mínimo.
+                    </p>
 
-            <form onSubmit={handleLogin}>
-                <div>
-                    <label>Usuário:</label>
-                    <input
-                        type="text"
-                        value={username}
-                        onChange={(e) => setUsername(e.target.value)}
-                    />
+                    <div className="feature-grid">
+                        <article>
+                            <strong>Login</strong>
+                            <span>JWT com integração ao Django.</span>
+                        </article>
+                        <article>
+                            <strong>Cadastro</strong>
+                            <span>CRUD completo de produtos.</span>
+                        </article>
+                        <article>
+                            <strong>Gestão</strong>
+                            <span>Movimentação e alertas.</span>
+                        </article>
+                    </div>
                 </div>
 
-                <div>
-                    <label>Senha:</label>
-                    <input
-                        type="password"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                    />
+                <div className="login-form-panel">
+                    <form onSubmit={handleLogin} className="auth-card">
+                        <div className="auth-header">
+                            <p>Acesso</p>
+                            <h2>Entrar no sistema</h2>
+                            <span>Use suas credenciais para continuar.</span>
+                        </div>
+
+                        <label className="field">
+                            <span>Usuário</span>
+                            <input
+                                type="text"
+                                value={username}
+                                onChange={(e) => setUsername(e.target.value)}
+                                placeholder="Digite seu usuário"
+                            />
+                        </label>
+
+                        <label className="field">
+                            <span>Senha</span>
+                            <input
+                                type="password"
+                                value={password}
+                                onChange={(e) => setPassword(e.target.value)}
+                                placeholder="Digite sua senha"
+                            />
+                        </label>
+
+                        {erro && <div className="alert alert-error">{erro}</div>}
+
+                        <button type="submit" disabled={loading} className="primary-button">
+                            {loading ? 'Entrando...' : 'Entrar'}
+                        </button>
+
+                        <p className="helper-text">O sistema redireciona para a interface principal após autenticação.</p>
+                    </form>
                 </div>
-
-                {erro && <p style={{ color: "red" }}>{erro}</p>}
-
-                <button type="submit">Entrar</button>
-            </form>
-        </div>
+            </section>
+        </main>
     );
 }
 
