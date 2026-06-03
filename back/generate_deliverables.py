@@ -93,9 +93,10 @@ CREATE TABLE movimentacoes (
 );
 
 INSERT INTO usuarios (nome, username, senha) VALUES
-('Administrador', 'admin', 'admin123'),
-('Ana Almoxarife', 'almoxarife', 'almox123'),
-('Carlos Supervisor', 'supervisor', 'super123');
+-- Credenciais de exemplo removidas por segurança. Substitua por contas reais quando necessário.
+('Administrador', 'admin', '<REDACTED>'),
+('Ana Almoxarife', 'almoxarife', '<REDACTED>'),
+('Carlos Supervisor', 'supervisor', '<REDACTED>');
 
 INSERT INTO produtos (nome, descricao, categoria, material, tamanho, peso, estoque_minimo, quantidade) VALUES
 ('Alicate Universal 8"', 'Alicate para corte, dobra e fixação.', 'Alicates', 'Aço carbono', '8 polegadas', 0.32, 6, 9),
